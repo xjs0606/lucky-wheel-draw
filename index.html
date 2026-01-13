@@ -152,8 +152,8 @@
         }
         
         .prize-item i {
-            font-size: 1.5rem;
-            margin-bottom: 5px;
+            font-size: 1.8rem; /* 稍微增大图标 */
+            margin-bottom: 8px;
             color: #ffcc00;
         }
         
@@ -161,6 +161,7 @@
             font-size: 0.9rem;
             display: block;
             color: #e0e0ff;
+            line-height: 1.4;
         }
         
         /* 抽奖按钮样式 */
@@ -321,33 +322,39 @@
             <div class="prize-list">
                 <h2><i class="fas fa-star"></i> 奖品列表</h2>
                 <div class="prize-items">
+                    <!-- 一等奖：罚款一百 - 使用钱袋图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-gem"></i>
+                        <i class="fas fa-money-bill-wave"></i>
                         <span>一等奖</span>
                         <span>罚款一百</span>
                     </div>
+                    <!-- 二等奖：在喝一盆 - 使用盆/碗图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-laptop"></i>
+                        <i class="fas fa-bowl"></i>
                         <span>二等奖</span>
                         <span>在喝一盆</span>
                     </div>
+                    <!-- 三等奖：喝一送一 - 使用礼物图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-tablet-alt"></i>
+                        <i class="fas fa-gifts"></i>
                         <span>三等奖</span>
                         <span>喝一送一</span>
                     </div>
+                    <!-- 四等奖：在喝一瓶 - 使用啤酒瓶图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-headphones"></i>
+                        <i class="fas fa-beer"></i>
                         <span>四等奖</span>
                         <span>在喝一瓶</span>
                     </div>
+                    <!-- 五等奖：在喝两杯 - 使用酒杯图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-gift"></i>
+                        <i class="fas fa-glass-cheers"></i>
                         <span>五等奖</span>
                         <span>在喝两杯</span>
                     </div>
+                    <!-- 六等奖：再喝一杯 - 使用酒杯图标 -->
                     <div class="prize-item">
-                        <i class="fas fa-coins"></i>
+                        <i class="fas fa-wine-glass-alt"></i>
                         <span>六等奖</span>
                         <span>再喝一杯</span>
                     </div>
@@ -381,14 +388,14 @@
     </div>
 
     <script>
-        // 奖品配置
+        // 奖品配置 - 注意顺序要与转盘上的顺序一致
         const prizes = [
-            { name: "再喝一杯", color: "#FF5733", icon: "fas fa-gem", probability: 5 },
-            { name: "在喝两杯", color: "#33FF57", icon: "fas fa-laptop", probability: 10 },
-            { name: "在喝一瓶", color: "#3357FF", icon: "fas fa-tablet-alt", probability: 15 },
-            { name: "喝一送一", color: "#F033FF", icon: "fas fa-headphones", probability: 20 },
-            { name: "在喝一盆", color: "#FF33A1", icon: "fas fa-gift", probability: 25 },
-            { name: "罚款一百", color: "#33FFF6", icon: "fas fa-coins", probability: 25 }
+            { name: "罚款一百", color: "#FF5733", icon: "fas fa-money-bill-wave", probability: 5 },
+            { name: "在喝一盆", color: "#33FF57", icon: "fas fa-bowl", probability: 10 },
+            { name: "喝一送一", color: "#3357FF", icon: "fas fa-gifts", probability: 15 },
+            { name: "在喝一瓶", color: "#F033FF", icon: "fas fa-beer", probability: 20 },
+            { name: "在喝两杯", color: "#FF33A1", icon: "fas fa-glass-cheers", probability: 25 },
+            { name: "再喝一杯", color: "#33FFF6", icon: "fas fa-wine-glass-alt", probability: 25 }
         ];
         
         // 转盘配置
