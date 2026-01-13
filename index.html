@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幸运大转盘抽奖</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff9a00, #ff0058);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        /* 转盘区域样式 */
+        .wheel-container {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        #wheel {
+            width: 100%;
+            height: auto;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.22, 0.99);
+            transform-origin: center;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 50px;
+            z-index: 10;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+        }
+        
+        .pointer img {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 控制区域样式 */
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .prize-list {
+            margin-bottom: 30px;
+        }
+        
+        .prize-list h2, .result h2, .history h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            border-bottom: 2px solid rgba(255, 204, 0, 0.3);
+            padding-bottom: 8px;
+        }
+        
+        .prize-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .prize-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            transition: transform 0.3s, background 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .prize-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .prize-item i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .prize-item span {
+            font-size: 0.9rem;
+            display: block;
+            color: #e0e0ff;
+        }
+        
+        /* 抽奖按钮样式 */
+        .draw-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #ff9a00, #ff0058);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 0, 88, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .draw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 0, 88, 0.6);
+        }
+        
+        .draw-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .draw-btn:disabled {
+            background: linear-gradient(135deg, #666, #888);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 结果显示区域 */
+        .result {
+            margin-bottom: 25px;
+        }
+        
+        .result-content {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid rgba(255, 204, 0, 0.2);
+        }
+        
+        .result-prize {
+            font-size: 1.8rem;
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .result-desc {
+            font-size: 1rem;
+            color: #b0b0d0;
+        }
+        
+        /* 历史记录区域 */
+        .history-items {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .history-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .history-items::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .history-items::-webkit-scrollbar-thumb {
+            background: rgba(255, 204, 0, 0.5);
+            border-radius: 10px;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 4px solid #ffcc00;
+        }
+        
+        .history-prize {
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        .history-time {
+            color: #a0a0c0;
+            font-size: 0.9rem;
+        }
+        
+        /* 底部信息 */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            padding: 20px;
+            width: 100%;
+            max-width: 1000px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .wheel-container, .control-panel {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-gift"></i> 幸运大转盘</h1>
+        <p>转动转盘，赢取惊喜大奖！每日有3次抽奖机会，试试你的运气吧！</p>
+    </div>
+    
+    <div class="container">
+        <!-- 转盘区域 -->
+        <div class="wheel-container">
+            <div class="wheel-wrapper">
+                <canvas id="wheel" width="400" height="400"></canvas>
+                <div class="pointer">
+                    <svg viewBox="0 0 100 100">
+                        <polygon points="50,5 65,50 50,40 35,50" fill="#ffcc00" stroke="#ff9900" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 控制区域 -->
+        <div class="control-panel">
+            <div class="prize-list">
+                <h2><i class="fas fa-star"></i> 奖品列表</h2>
+                <div class="prize-items">
+                    <div class="prize-item">
+                        <i class="fas fa-gem"></i>
+                        <span>一等奖</span>
+                        <span>iPhone 15</span>
+                    </div>
+                    <div class="prize-item">
+                        <i class="fas fa-laptop"></i>
+                        <span>二等奖</span>
+                        <span>MacBook Air</span>
+                    </div>
+                    <div class="prize-item">
+                        <i class="fas fa-tablet-alt"></i>
+                        <span>三等奖</span>
+                        <span>iPad Pro</span>
+                    </div>
+                    <div class="prize-item">
+                        <i class="fas fa-headphones"></i>
+                        <span>四等奖</span>
+                        <span>AirPods Pro</span>
+                    </div>
+                    <div class="prize-item">
+                        <i class="fas fa-gift"></i>
+                        <span>五等奖</span>
+                        <span>神秘礼盒</span>
+                    </div>
+                    <div class="prize-item">
+                        <i class="fas fa-coins"></i>
+                        <span>六等奖</span>
+                        <span>100元红包</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="drawButton" class="draw-btn">
+                <i class="fas fa-redo-alt"></i> 开始抽奖 (剩余 <span id="chanceCount">3</span> 次)
+            </button>
+            
+            <div class="result">
+                <h2><i class="fas fa-trophy"></i> 抽奖结果</h2>
+                <div class="result-content">
+                    <div class="result-prize" id="resultPrize">等待抽奖</div>
+                    <div class="result-desc" id="resultDesc">点击上方按钮开始抽奖</div>
+                </div>
+            </div>
+            
+            <div class="history">
+                <h2><i class="fas fa-history"></i> 抽奖记录</h2>
+                <div class="history-items" id="historyList">
+                    <!-- 历史记录会动态添加 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>本抽奖活动纯属前端技术演示，奖品为虚拟内容 | 设计开发：前端工程师</p>
+        <p>温馨提示：理性参与，享受乐趣</p>
+    </div>
+
+    <script>
+        // 奖品配置
+        const prizes = [
+            { name: "iPhone 15", color: "#FF5733", icon: "fas fa-gem", probability: 5 },
+            { name: "MacBook Air", color: "#33FF57", icon: "fas fa-laptop", probability: 10 },
+            { name: "iPad Pro", color: "#3357FF", icon: "fas fa-tablet-alt", probability: 15 },
+            { name: "AirPods Pro", color: "#F033FF", icon: "fas fa-headphones", probability: 20 },
+            { name: "神秘礼盒", color: "#FF33A1", icon: "fas fa-gift", probability: 25 },
+            { name: "100元红包", color: "#33FFF6", icon: "fas fa-coins", probability: 25 }
+        ];
+        
+        // 转盘配置
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const drawButton = document.getElementById('drawButton');
+        const chanceCountElement = document.getElementById('chanceCount');
+        const resultPrizeElement = document.getElementById('resultPrize');
+        const resultDescElement = document.getElementById('resultDesc');
+        const historyListElement = document.getElementById('historyList');
+        
+        let chanceCount = 3;
+        let isSpinning = false;
+        let currentRotation = 0;
+        
+        // 初始化转盘
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 10;
+            const arcAngle = (2 * Math.PI) / prizes.length;
+            
+            // 绘制奖品扇形
+            prizes.forEach((prize, index) => {
+                const startAngle = index * arcAngle;
+                const endAngle = startAngle + arcAngle;
+                
+                // 绘制扇形
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = prize.color;
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // 绘制文字
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + arcAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText(prize.name, radius - 30, 5);
+                ctx.restore();
+            });
+            
+            // 绘制中心圆
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = '#FFCC00';
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // 绘制中心文字
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('GO', centerX, centerY);
+        }
+        
+        // 抽奖逻辑
+        function spinWheel() {
+            if (isSpinning || chanceCount <= 0) return;
+            
+            isSpinning = true;
+            chanceCount--;
+            chanceCountElement.textContent = chanceCount;
+            
+            if (chanceCount <= 0) {
+                drawButton.disabled = true;
+                drawButton.innerHTML = '<i class="fas fa-hourglass-end"></i> 今日机会已用完';
+            }
+            
+            // 随机选择奖品（基于概率）
+            const randomNum = Math.random() * 100;
+            let cumulativeProbability = 0;
+            let selectedPrizeIndex = 0;
+            
+            for (let i = 0; i < prizes.length; i++) {
+                cumulativeProbability += prizes[i].probability;
+                if (randomNum <= cumulativeProbability) {
+                    selectedPrizeIndex = i;
+                    break;
+                }
+            }
+            
+            // 计算旋转角度（确保指针指向选中的奖品）
+            const arcAngle = (2 * Math.PI) / prizes.length;
+            const targetAngle = selectedPrizeIndex * arcAngle + arcAngle / 2;
+            
+            // 转换为弧度并添加多圈旋转
+            const rotationAngle = currentRotation + (4 * 2 * Math.PI) - (targetAngle - Math.PI / 2);
+            
+            // 应用旋转动画
+            canvas.style.transform = `rotate(${rotationAngle}rad)`;
+            currentRotation = rotationAngle % (2 * Math.PI);
+            
+            // 显示结果
+            setTimeout(() => {
+                const selectedPrize = prizes[selectedPrizeIndex];
+                resultPrizeElement.textContent = selectedPrize.name;
+                resultDescElement.textContent = `恭喜您抽中了${selectedPrize.name}！`;
+                resultPrizeElement.style.color = selectedPrize.color;
+                
+                // 添加到历史记录
+                addToHistory(selectedPrize.name);
+                
+                isSpinning = false;
+            }, 4000);
+        }
+        
+        // 添加到历史记录
+        function addToHistory(prizeName) {
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <div class="history-prize">${prizeName}</div>
+                <div class="history-time">${timeString}</div>
+            `;
+            
+            // 添加到列表顶部
+            historyListElement.insertBefore(historyItem, historyListElement.firstChild);
+            
+            // 限制最多显示10条记录
+            if (historyListElement.children.length > 10) {
+                historyListElement.removeChild(historyListElement.lastChild);
+            }
+        }
+        
+        // 初始化历史记录
+        function initHistory() {
+            const demoHistory = [
+                { prize: "100元红包", time: "10:15:23" },
+                { prize: "神秘礼盒", time: "09:42:11" },
+                { prize: "AirPods Pro", time: "昨天 16:33:45" }
+            ];
+            
+            demoHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-prize">${item.prize}</div>
+                    <div class="history-time">${item.time}</div>
+                `;
+                historyListElement.appendChild(historyItem);
+            });
+        }
+        
+        // 事件监听
+        drawButton.addEventListener('click', spinWheel);
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            drawWheel();
+            initHistory();
+        };
+    </script>
+</body>
+</html>
