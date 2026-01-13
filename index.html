@@ -383,12 +383,12 @@
     <script>
         // 奖品配置
         const prizes = [
-            { name: "iPhone 15", color: "#FF5733", icon: "fas fa-gem", probability: 5 },
-            { name: "MacBook Air", color: "#33FF57", icon: "fas fa-laptop", probability: 10 },
-            { name: "iPad Pro", color: "#3357FF", icon: "fas fa-tablet-alt", probability: 15 },
-            { name: "AirPods Pro", color: "#F033FF", icon: "fas fa-headphones", probability: 20 },
-            { name: "神秘礼盒", color: "#FF33A1", icon: "fas fa-gift", probability: 25 },
-            { name: "100元红包", color: "#33FFF6", icon: "fas fa-coins", probability: 25 }
+            { name: "再喝一杯", color: "#FF5733", icon: "fas fa-gem", probability: 5 },
+            { name: "在喝两杯", color: "#33FF57", icon: "fas fa-laptop", probability: 10 },
+            { name: "在喝一瓶", color: "#3357FF", icon: "fas fa-tablet-alt", probability: 15 },
+            { name: "喝一送一", color: "#F033FF", icon: "fas fa-headphones", probability: 20 },
+            { name: "在喝一盆", color: "#FF33A1", icon: "fas fa-gift", probability: 25 },
+            { name: "罚款一百", color: "#33FFF6", icon: "fas fa-coins", probability: 25 }
         ];
         
         // 转盘配置
@@ -529,11 +529,7 @@
         
         // 初始化历史记录
         function initHistory() {
-            const demoHistory = [
-                { prize: "100元红包", time: "10:15:23" },
-                { prize: "神秘礼盒", time: "09:42:11" },
-                { prize: "AirPods Pro", time: "昨天 16:33:45" }
-            ];
+            const demoHistory = [];
             
             demoHistory.forEach(item => {
                 const historyItem = document.createElement('div');
