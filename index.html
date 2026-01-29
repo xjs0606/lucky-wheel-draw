@@ -1,10 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>幸运大转盘抽奖</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 如果CDN加载失败，使用Unicode符号作为备选 -->
+    <style>
+        /* Font Awesome 替代方案 - 使用Unicode符号 */
+        .fas::before {
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+    </style>
     <style>
         * {
             margin: 0;
@@ -12,7 +20,7 @@
             box-sizing: border-box;
             font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
         }
-        
+
         body {
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             color: #fff;
@@ -21,15 +29,16 @@
             flex-direction: column;
             align-items: center;
             padding: 20px;
+            position: relative;
         }
-        
+
         .header {
             text-align: center;
             margin-bottom: 30px;
             width: 100%;
             max-width: 1000px;
         }
-        
+
         .header h1 {
             font-size: 2.8rem;
             margin-bottom: 10px;
@@ -39,7 +48,7 @@
             color: transparent;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
-        
+
         .header p {
             font-size: 1.2rem;
             color: #a0a0c0;
@@ -47,7 +56,7 @@
             margin: 0 auto;
             line-height: 1.5;
         }
-        
+
         .container {
             display: flex;
             flex-wrap: wrap;
@@ -56,7 +65,7 @@
             width: 100%;
             max-width: 1200px;
         }
-        
+
         /* 转盘区域样式 */
         .wheel-container {
             flex: 1;
@@ -72,23 +81,23 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .wheel-wrapper {
             position: relative;
             width: 100%;
             max-width: 400px;
             margin: 0 auto;
         }
-        
+
         #wheel {
             width: 100%;
             height: auto;
-            transition: transform 4s cubic-bezier(0.17, 0.67, 0.22, 0.99);
+            transition: transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             transform-origin: center;
             border-radius: 50%;
             box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
         }
-        
+
         .pointer {
             position: absolute;
             top: -30px;
@@ -99,12 +108,12 @@
             z-index: 10;
             filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
         }
-        
+
         .pointer img {
             width: 100%;
             height: 100%;
         }
-        
+
         /* 控制区域样式 */
         .control-panel {
             flex: 1;
@@ -117,26 +126,28 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .prize-list {
             margin-bottom: 30px;
         }
-        
-        .prize-list h2, .result h2, .history h2 {
+
+        .prize-list h2,
+        .result h2,
+        .history h2 {
             font-size: 1.8rem;
             margin-bottom: 15px;
             color: #ffcc00;
             border-bottom: 2px solid rgba(255, 204, 0, 0.3);
             padding-bottom: 8px;
         }
-        
+
         .prize-items {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: 12px;
             margin-top: 10px;
         }
-        
+
         .prize-item {
             background: rgba(255, 255, 255, 0.08);
             border-radius: 10px;
@@ -145,25 +156,25 @@
             transition: transform 0.3s, background 0.3s;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .prize-item:hover {
             transform: translateY(-5px);
             background: rgba(255, 255, 255, 0.15);
         }
-        
+
         .prize-item i {
-            font-size: 1.8rem; /* 稍微增大图标 */
+            font-size: 1.8rem;
             margin-bottom: 8px;
             color: #ffcc00;
         }
-        
+
         .prize-item span {
             font-size: 0.9rem;
             display: block;
             color: #e0e0ff;
             line-height: 1.4;
         }
-        
+
         /* 抽奖按钮样式 */
         .draw-btn {
             display: block;
@@ -181,28 +192,28 @@
             box-shadow: 0 5px 15px rgba(255, 0, 88, 0.4);
             letter-spacing: 1px;
         }
-        
+
         .draw-btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 20px rgba(255, 0, 88, 0.6);
         }
-        
+
         .draw-btn:active {
             transform: translateY(1px);
         }
-        
+
         .draw-btn:disabled {
             background: linear-gradient(135deg, #666, #888);
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
-        
+
         /* 结果显示区域 */
         .result {
             margin-bottom: 25px;
         }
-        
+
         .result-content {
             background: rgba(0, 0, 0, 0.2);
             border-radius: 12px;
@@ -214,40 +225,40 @@
             justify-content: center;
             border: 1px solid rgba(255, 204, 0, 0.2);
         }
-        
+
         .result-prize {
             font-size: 1.8rem;
             color: #ffcc00;
             font-weight: bold;
             margin-bottom: 5px;
         }
-        
+
         .result-desc {
             font-size: 1rem;
             color: #b0b0d0;
         }
-        
+
         /* 历史记录区域 */
         .history-items {
             max-height: 200px;
             overflow-y: auto;
             padding-right: 10px;
         }
-        
+
         .history-items::-webkit-scrollbar {
             width: 6px;
         }
-        
+
         .history-items::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.05);
             border-radius: 10px;
         }
-        
+
         .history-items::-webkit-scrollbar-thumb {
             background: rgba(255, 204, 0, 0.5);
             border-radius: 10px;
         }
-        
+
         .history-item {
             background: rgba(255, 255, 255, 0.08);
             border-radius: 8px;
@@ -257,17 +268,17 @@
             justify-content: space-between;
             border-left: 4px solid #ffcc00;
         }
-        
+
         .history-prize {
             font-weight: bold;
             color: #ffcc00;
         }
-        
+
         .history-time {
             color: #a0a0c0;
             font-size: 0.9rem;
         }
-        
+
         /* 底部信息 */
         .footer {
             margin-top: 30px;
@@ -279,126 +290,451 @@
             max-width: 1000px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
+        /* 设置按钮样式 */
+        .settings-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff9a00, #ff0058);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 0, 88, 0.4);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(255, 0, 88, 0.6);
+        }
+
+        .settings-btn i {
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 204, 0, 0.3);
+        }
+
+        .modal-header h2 {
+            color: #ffcc00;
+            font-size: 1.8rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ffcc00;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.2);
+        }
+
+        /* 密码输入区域 */
+        .password-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .password-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff9a00, #ff0058);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .password-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 0, 88, 0.4);
+        }
+
+        /* 奖项编辑区域 */
+        .edit-section {
+            display: none;
+        }
+
+        .prize-edit-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .prize-edit-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .prize-edit-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .prize-edit-item h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prize-edit-item input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .prize-edit-item input::placeholder {
+            color: #a0a0c0;
+        }
+
+        /* 表单操作按钮 */
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .save-btn,
+        .reset-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #666, #888);
+            color: white;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 102, 102, 0.4);
+        }
+
+        /* 确定和取消按钮样式 */
+        .confirm-buttons {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .confirm-btn,
+        .cancel-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+        }
+
+        .cancel-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+
+        /* 错误提示 */
+        .error-message {
+            color: #ff5555;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Toast消息提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            font-size: 1rem;
+            animation: slideDown 0.3s ease, slideUp 0.3s ease 2.7s;
+        }
+
+        .toast.success {
+            background: rgba(0, 150, 100, 0.9);
+        }
+
+        .toast.error {
+            background: rgba(255, 85, 85, 0.9);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+        }
+
         /* 响应式设计 */
         @media (max-width: 768px) {
             .container {
                 flex-direction: column;
                 align-items: center;
             }
-            
-            .wheel-container, .control-panel {
+
+            .wheel-container,
+            .control-panel {
                 width: 100%;
                 max-width: 100%;
             }
-            
+
             .header h1 {
                 font-size: 2.2rem;
+            }
+
+            .settings-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="header">
-        <h1><i class="fas fa-gift"></i> 幸运大转盘</h1>
+        <h1>🎁 幸运大转盘</h1>
         <p>转动转盘，赢取惊喜大奖！每日有3次抽奖机会，试试你的运气吧！</p>
     </div>
-    
+
     <div class="container">
         <!-- 转盘区域 -->
         <div class="wheel-container">
             <div class="wheel-wrapper">
                 <canvas id="wheel" width="400" height="400"></canvas>
+                <!-- 修正指针方向 -->
                 <div class="pointer">
                     <svg viewBox="0 0 100 100">
-                        <polygon points="50,95 65,50 50,60 35,50" fill="#ffcc00" stroke="#ff9900" stroke-width="2"/>
+                        <polygon points="50,95 65,50 50,60 35,50" fill="#ffcc00" stroke="#ff9900" stroke-width="2" />
                     </svg>
                 </div>
             </div>
         </div>
-        
+
         <!-- 控制区域 -->
         <div class="control-panel">
             <div class="prize-list">
-                <h2><i class="fas fa-star"></i> 奖品列表</h2>
-                <div class="prize-items">
-                    <!-- 一等奖：罚款一百 - 使用钱袋图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-money-bill-wave"></i>
-                        <span>一等奖</span>
-                        <span>罚款一百</span>
-                    </div>
-                    <!-- 二等奖：在喝一盆 - 使用盆/碗图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-bowl-food"></i>
-                        <span>二等奖</span>
-                        <span>在喝一盆</span>
-                    </div>
-                    <!-- 三等奖：喝一送一 - 使用礼物图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-gifts"></i>
-                        <span>三等奖</span>
-                        <span>喝一送一</span>
-                    </div>
-                    <!-- 四等奖：在喝一瓶 - 使用啤酒瓶图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-beer"></i>
-                        <span>四等奖</span>
-                        <span>在喝一瓶</span>
-                    </div>
-                    <!-- 五等奖：在喝两杯 - 使用酒杯图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-glass-cheers"></i>
-                        <span>五等奖</span>
-                        <span>在喝两杯</span>
-                    </div>
-                    <!-- 六等奖：再喝一杯 - 使用酒杯图标 -->
-                    <div class="prize-item">
-                        <i class="fas fa-wine-glass-alt"></i>
-                        <span>六等奖</span>
-                        <span>再喝一杯</span>
-                    </div>
+                <h2>⭐ 奖品列表</h2>
+                <div class="prize-items" id="prizeItemsContainer">
+                    <!-- 奖品列表会通过JS动态生成 -->
                 </div>
             </div>
-            
+
             <button id="drawButton" class="draw-btn">
-                <i class="fas fa-redo-alt"></i> 开始抽奖 (剩余 <span id="chanceCount">3</span> 次)
+                🎡 开始抽奖 (剩余 <span id="chanceCount">3</span> 次)
             </button>
-            
+
             <div class="result">
-                <h2><i class="fas fa-trophy"></i> 抽奖结果</h2>
+                <h2>🏆 抽奖结果</h2>
                 <div class="result-content">
                     <div class="result-prize" id="resultPrize">等待抽奖</div>
                     <div class="result-desc" id="resultDesc">点击上方按钮开始抽奖</div>
                 </div>
             </div>
-            
+
             <div class="history">
-                <h2><i class="fas fa-history"></i> 抽奖记录</h2>
+                <h2>📋 抽奖记录</h2>
                 <div class="history-items" id="historyList">
                     <!-- 历史记录会动态添加 -->
                 </div>
             </div>
         </div>
     </div>
-    
+
+    <!-- 设置按钮 -->
+    <div class="settings-btn" id="settingsBtn">
+        ⚙️
+    </div>
+
+    <!-- 设置模态框 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ 奖项设置</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+
+            <!-- 密码验证部分 -->
+            <div class="password-section" id="passwordSection">
+                <h3>🔒 请输入管理密码</h3>
+                <input type="password" class="password-input" id="passwordInput" placeholder="请输入管理密码" />
+                <button class="password-btn" id="verifyPassword">验证密码</button>
+                <div class="error-message" id="passwordError">密码错误，请重试！</div>
+            </div>
+
+            <!-- 奖项编辑部分 -->
+            <div class="edit-section" id="editSection">
+                <h3>✏️ 编辑奖项</h3>
+                <div class="prize-edit-form" id="prizeEditForm">
+                    <!-- 奖项编辑表单位通过JS动态生成 -->
+                </div>
+                <div class="form-actions">
+                    <button class="save-btn" id="previewPrizes">👁️ 预览修改</button>
+                    <button class="reset-btn" id="resetForm">↩️ 重置表单</button>
+                </div>
+                <!-- 确定和取消按钮 -->
+                <div class="confirm-buttons" id="confirmButtons" style="display: none;">
+                    <button class="confirm-btn" id="confirmChanges">✅ 确定修改</button>
+                    <button class="cancel-btn" id="cancelChanges">❌ 取消修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="footer">
         <p>本抽奖活动纯属前端技术演示，奖品为虚拟内容 | 设计开发：前端工程师</p>
         <p>温馨提示：理性参与，享受乐趣</p>
     </div>
 
     <script>
-        // 奖品配置 - 注意顺序要与转盘上的顺序一致
-        const prizes = [
-            { name: "罚款一百", color: "#FF5733", icon: "fas fa-money-bill-wave", probability: 5 },
-            { name: "在喝一盆", color: "#33FF57", icon: "fas fa-bowl", probability: 10 },
-            { name: "喝一送一", color: "#3357FF", icon: "fas fa-gifts", probability: 15 },
-            { name: "在喝一瓶", color: "#F033FF", icon: "fas fa-beer", probability: 20 },
-            { name: "在喝两杯", color: "#FF33A1", icon: "fas fa-glass-cheers", probability: 25 },
-            { name: "再喝一杯", color: "#33FFF6", icon: "fas fa-wine-glass-alt", probability: 25 }
+        // ==================== 配置部分 ====================
+        // 默认奖品配置 - 顺序：从12点钟方向开始，顺时针
+        const defaultPrizes = [
+            { name: "罚款一百", color: "#FF5733", icon: "💰", probability: 5 },
+            { name: "在喝一盆", color: "#33FF57", icon: "🥣", probability: 10 },
+            { name: "喝一送一", color: "#3357FF", icon: "🎁", probability: 15 },
+            { name: "在喝一瓶", color: "#F033FF", icon: "🍺", probability: 20 },
+            { name: "在喝两杯", color: "#FF33A1", icon: "🥂", probability: 25 },
+            { name: "再喝一杯", color: "#33FFF6", icon: "🍷", probability: 25 }
         ];
-        
-        // 转盘配置
+
+        // 管理密码
+        const ADMIN_PASSWORD = "888888";
+
+        // 当前奖品配置
+        let prizes = JSON.parse(JSON.stringify(defaultPrizes));
+        let editedPrizes = []; // 用于暂存编辑的奖品
+
+        // ==================== DOM元素 ====================
         const canvas = document.getElementById('wheel');
         const ctx = canvas.getContext('2d');
         const drawButton = document.getElementById('drawButton');
@@ -406,23 +742,67 @@
         const resultPrizeElement = document.getElementById('resultPrize');
         const resultDescElement = document.getElementById('resultDesc');
         const historyListElement = document.getElementById('historyList');
-        
+        const prizeItemsContainer = document.getElementById('prizeItemsContainer');
+
+        // 设置相关DOM元素
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeModal = document.getElementById('closeModal');
+        const passwordSection = document.getElementById('passwordSection');
+        const editSection = document.getElementById('editSection');
+        const passwordInput = document.getElementById('passwordInput');
+        const verifyPasswordBtn = document.getElementById('verifyPassword');
+        const passwordError = document.getElementById('passwordError');
+        const prizeEditForm = document.getElementById('prizeEditForm');
+        const previewPrizesBtn = document.getElementById('previewPrizes');
+        const resetFormBtn = document.getElementById('resetForm');
+        const confirmButtons = document.getElementById('confirmButtons');
+        const confirmChangesBtn = document.getElementById('confirmChanges');
+        const cancelChangesBtn = document.getElementById('cancelChanges');
+
+        // ==================== 状态变量 ====================
         let chanceCount = 3;
         let isSpinning = false;
         let currentRotation = 0;
-        
-        // 初始化转盘
+        let isAuthenticated = false;
+        let authenticationTime = null; // 记录认证时间
+        const AUTH_TIMEOUT = 5 * 60 * 1000; // 5分钟（毫秒）
+
+        // ==================== 核心函数 ====================
+
+        // 初始化页面
+        function initPage() {
+            drawWheel();
+            initHistory();
+            updatePrizeList();
+            renderPrizeEditForm();
+
+            // 从本地存储加载自定义奖品
+            const savedPrizes = localStorage.getItem('customPrizes');
+            if (savedPrizes) {
+                prizes = JSON.parse(savedPrizes);
+                drawWheel();
+                updatePrizeList();
+                renderPrizeEditForm();
+            }
+        }
+
+        // 初始化转盘 - 重新设计绘制逻辑
         function drawWheel() {
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
             const radius = Math.min(centerX, centerY) - 10;
             const arcAngle = (2 * Math.PI) / prizes.length;
-            
-            // 绘制奖品扇形
+
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制奖品扇形 - 从12点钟方向（-π/2）开始
             prizes.forEach((prize, index) => {
-                const startAngle = index * arcAngle;
+                // 计算扇形起始和结束角度
+                const startAngle = (index * arcAngle) - (Math.PI / 2);
                 const endAngle = startAngle + arcAngle;
-                
+
                 // 绘制扇形
                 ctx.beginPath();
                 ctx.moveTo(centerX, centerY);
@@ -433,18 +813,31 @@
                 ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = 2;
                 ctx.stroke();
-                
+
+                // 绘制扇形边框，使分隔更明显
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(centerX + radius * Math.cos(startAngle), centerY + radius * Math.sin(startAngle));
+                ctx.stroke();
+
                 // 绘制文字
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(startAngle + arcAngle / 2);
-                ctx.textAlign = 'right';
+                ctx.textAlign = 'center';
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = 'bold 16px Arial';
-                ctx.fillText(prize.name, radius - 30, 5);
+                ctx.fillText(prize.name, radius * 0.7, 10);
                 ctx.restore();
             });
-            
+
+            // 绘制最后一个扇形的分隔线
+            const lastStartAngle = ((prizes.length - 1) * arcAngle) - (Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + radius * Math.cos(lastStartAngle + arcAngle), centerY + radius * Math.sin(lastStartAngle + arcAngle));
+            ctx.stroke();
+
             // 绘制中心圆
             ctx.beginPath();
             ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
@@ -453,33 +846,80 @@
             ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 4;
             ctx.stroke();
-            
+
             // 绘制中心文字
             ctx.fillStyle = '#000';
             ctx.font = 'bold 14px Arial';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('GO', centerX, centerY);
+
+            // 绘制参考线（调试用）
+            drawReferenceLines(centerX, centerY, radius);
         }
-        
+
+        // 绘制参考线（调试用）
+        function drawReferenceLines(centerX, centerY, radius) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 1;
+
+            // 绘制12点钟方向的参考线
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX, centerY - radius);
+            ctx.stroke();
+
+            // 绘制扇形分隔线
+            const arcAngle = (2 * Math.PI) / prizes.length;
+            prizes.forEach((prize, index) => {
+                const startAngle = (index * arcAngle) - (Math.PI / 2);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(centerX + radius * Math.cos(startAngle), centerY + radius * Math.sin(startAngle));
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        // 更新奖品列表显示
+        function updatePrizeList() {
+            prizeItemsContainer.innerHTML = '';
+
+            const prizeNames = ['一等奖', '二等奖', '三等奖', '四等奖', '五等奖', '六等奖'];
+
+            prizes.forEach((prize, index) => {
+                const prizeItem = document.createElement('div');
+                prizeItem.className = 'prize-item';
+                prizeItem.innerHTML = `
+                    <div style="font-size: 1.8rem; margin-bottom: 8px;">${prize.icon}</div>
+                    <span>${prizeNames[index] || '奖项'}</span>
+                    <span>${prize.name}</span>
+                `;
+                prizeItemsContainer.appendChild(prizeItem);
+            });
+        }
+
         // 抽奖逻辑
         function spinWheel() {
             if (isSpinning || chanceCount <= 0) return;
-            
+
             isSpinning = true;
             chanceCount--;
             chanceCountElement.textContent = chanceCount;
-            
+
             if (chanceCount <= 0) {
                 drawButton.disabled = true;
                 drawButton.innerHTML = '<i class="fas fa-hourglass-end"></i> 今日机会已用完';
             }
-            
+
             // 随机选择奖品（基于概率）
-            const randomNum = Math.random() * 100;
+            const totalProbability = prizes.reduce((sum, prize) => sum + prize.probability, 0);
+            const randomNum = Math.random() * totalProbability;
             let cumulativeProbability = 0;
             let selectedPrizeIndex = 0;
-            
+
             for (let i = 0; i < prizes.length; i++) {
                 cumulativeProbability += prizes[i].probability;
                 if (randomNum <= cumulativeProbability) {
@@ -487,57 +927,206 @@
                     break;
                 }
             }
-            
-            // 计算旋转角度（确保指针指向选中的奖品）
+
+            console.log(`抽中奖品：${prizes[selectedPrizeIndex].name} (索引: ${selectedPrizeIndex})`);
+
+            // 计算旋转角度
             const arcAngle = (2 * Math.PI) / prizes.length;
-            const targetAngle = selectedPrizeIndex * arcAngle + arcAngle / 2;
-            
-            // 转换为弧度并添加多圈旋转
-            const rotationAngle = currentRotation + (4 * 2 * Math.PI) - (targetAngle - Math.PI / 2);
-            
-            // 应用旋转动画
+
+            // 计算目标位置 - 指针在顶部(-π/2)，要使index i的奖品指向指针
+            // index i的中心角度 = i * arcAngle - π/2 + arcAngle/2
+            // 需要旋转 = -(i * arcAngle + arcAngle/2) = -selectedPrizeIndex * arcAngle - arcAngle/2
+            const targetRotation = -selectedPrizeIndex * arcAngle - (arcAngle / 2);
+
+            // 添加多圈旋转效果 - 基于当前旋转的"模"值来计算
+            const fullCircles = 5;
+            // 获取当前旋转的模值（0-2π之间）
+            const currentRotationMod = ((currentRotation % (2 * Math.PI)) + (2 * Math.PI)) % (2 * Math.PI);
+            // 计算需要旋转的角度来到达目标
+            const rotationAngle = currentRotation + (fullCircles * 2 * Math.PI) + (targetRotation - currentRotationMod);
+
+            console.log(`奖品索引: ${selectedPrizeIndex}, 目标旋转: ${(targetRotation * 180 / Math.PI).toFixed(1)}°, 旋转角度: ${(rotationAngle * 180 / Math.PI).toFixed(1)}°`);
+
+            // 应用旋转动画，基于当前旋转状态
+            canvas.style.transition = 'transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
             canvas.style.transform = `rotate(${rotationAngle}rad)`;
-            currentRotation = rotationAngle % (2 * Math.PI);
-            
+            currentRotation = rotationAngle;
+
             // 显示结果
             setTimeout(() => {
                 const selectedPrize = prizes[selectedPrizeIndex];
                 resultPrizeElement.textContent = selectedPrize.name;
                 resultDescElement.textContent = `恭喜您抽中了${selectedPrize.name}！`;
                 resultPrizeElement.style.color = selectedPrize.color;
-                
+
+                // 验证旋转结果
+                const finalAngle = rotationAngle % (2 * Math.PI);
+                const pointerAngle = (2 * Math.PI - finalAngle) % (2 * Math.PI);
+                const expectedPointerAngle = selectedPrizeIndex * arcAngle + (arcAngle / 2);
+
+                console.log(`最终角度: ${(finalAngle * 180 / Math.PI).toFixed(1)}°`);
+                console.log(`指针角度: ${(pointerAngle * 180 / Math.PI).toFixed(1)}°`);
+                console.log(`期望指针角度: ${(expectedPointerAngle * 180 / Math.PI).toFixed(1)}°`);
+                console.log(`指针应该指向: ${selectedPrize.name} (扇形中心)`);
+
                 // 添加到历史记录
                 addToHistory(selectedPrize.name);
-                
+
                 isSpinning = false;
             }, 4000);
         }
-        
+
+        // ==================== 其他函数 ====================
+
+        // Toast消息提示
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // 渲染奖品编辑表单
+        function renderPrizeEditForm() {
+            prizeEditForm.innerHTML = '';
+
+            const prizeNames = ['一等奖', '二等奖', '三等奖', '四等奖', '五等奖', '六等奖'];
+
+            prizes.forEach((prize, index) => {
+                const prizeEditItem = document.createElement('div');
+                prizeEditItem.className = 'prize-edit-item';
+                prizeEditItem.innerHTML = `
+                    <h3>${prize.icon} ${prizeNames[index] || '奖项'}</h3>
+                    <input type="text" class="prize-name" data-index="${index}" value="${prize.name}" placeholder="奖品名称" />
+                    <input type="text" class="prize-color" data-index="${index}" value="${prize.color}" placeholder="颜色代码（如#FF5733）" />
+                    <input type="text" class="prize-icon" data-index="${index}" value="${prize.icon}" placeholder="图标（emoji表情或Unicode符号）" />
+                    <input type="number" class="prize-probability" data-index="${index}" value="${prize.probability}" placeholder="概率权重（1-100）" min="1" max="100" />
+                `;
+                prizeEditForm.appendChild(prizeEditItem);
+            });
+        }
+
+        // 收集表单数据
+        function collectFormData() {
+            const nameInputs = document.querySelectorAll('.prize-name');
+            const colorInputs = document.querySelectorAll('.prize-color');
+            const iconInputs = document.querySelectorAll('.prize-icon');
+            const probabilityInputs = document.querySelectorAll('.prize-probability');
+
+            const formData = [];
+
+            for (let i = 0; i < prizes.length; i++) {
+                const name = nameInputs[i].value.trim();
+                const color = colorInputs[i].value.trim();
+                const icon = iconInputs[i].value.trim();
+                const probability = parseInt(probabilityInputs[i].value);
+
+                if (!name || !color || !icon || isNaN(probability) || probability < 1 || probability > 100) {
+                    alert('请填写完整的奖品信息，概率权重必须在1-100之间！');
+                    return null;
+                }
+
+                formData.push({
+                    name: name,
+                    color: color.startsWith('#') ? color : `#${color}`,
+                    icon: icon,
+                    probability: probability
+                });
+            }
+
+            return formData;
+        }
+
+        // 预览修改
+        function previewChanges() {
+            const formData = collectFormData();
+            if (!formData) return;
+
+            // 暂存编辑的奖品数据
+            editedPrizes = formData;
+
+            // 临时应用修改到转盘进行预览
+            const tempPrizes = prizes;
+            prizes = formData;
+            drawWheel();
+
+            // 显示确认按钮
+            confirmButtons.style.display = 'flex';
+
+            // 恢复原始数据（不实际修改）
+            prizes = tempPrizes;
+        }
+
+        // 确认修改
+        function confirmChanges() {
+            if (editedPrizes.length === 0) {
+                showToast('请先预览修改！', 'error');
+                return;
+            }
+
+            // 应用修改
+            prizes = editedPrizes;
+
+            // 保存到本地存储
+            localStorage.setItem('customPrizes', JSON.stringify(prizes));
+
+            // 更新转盘和奖品列表
+            drawWheel();
+            updatePrizeList();
+
+            // 隐藏确认按钮
+            confirmButtons.style.display = 'none';
+
+            showToast('奖品设置已成功修改！', 'success');
+            closeSettingsModal();
+        }
+
+        // 取消修改
+        function cancelChanges() {
+            // 恢复原始转盘显示
+            drawWheel();
+
+            // 隐藏确认按钮
+            confirmButtons.style.display = 'none';
+
+            showToast('已取消修改', 'success');
+            closeSettingsModal();
+        }
+
+        // 重置表单
+        function resetForm() {
+            renderPrizeEditForm();
+            confirmButtons.style.display = 'none';
+            alert('表单已重置为当前奖品设置');
+        }
+
         // 添加到历史记录
         function addToHistory(prizeName) {
             const now = new Date();
             const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-            
+
             const historyItem = document.createElement('div');
             historyItem.className = 'history-item';
             historyItem.innerHTML = `
                 <div class="history-prize">${prizeName}</div>
                 <div class="history-time">${timeString}</div>
             `;
-            
-            // 添加到列表顶部
+
             historyListElement.insertBefore(historyItem, historyListElement.firstChild);
-            
-            // 限制最多显示10条记录
+
             if (historyListElement.children.length > 10) {
                 historyListElement.removeChild(historyListElement.lastChild);
             }
         }
-        
+
         // 初始化历史记录
         function initHistory() {
             const demoHistory = [];
-            
+
             demoHistory.forEach(item => {
                 const historyItem = document.createElement('div');
                 historyItem.className = 'history-item';
@@ -548,15 +1137,92 @@
                 historyListElement.appendChild(historyItem);
             });
         }
-        
-        // 事件监听
+
+        // 密码验证
+        function verifyPassword() {
+            const inputPassword = passwordInput.value.trim();
+
+            if (inputPassword === ADMIN_PASSWORD) {
+                isAuthenticated = true;
+                authenticationTime = Date.now(); // 记录认证时间
+                passwordSection.style.display = 'none';
+                editSection.style.display = 'block';
+                passwordError.style.display = 'none';
+                passwordInput.value = '';
+            } else {
+                passwordError.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // 打开设置模态框
+        function openSettingsModal() {
+            settingsModal.style.display = 'flex';
+            confirmButtons.style.display = 'none';
+            passwordError.style.display = 'none';
+            passwordInput.value = '';
+            renderPrizeEditForm();
+
+            // 检查认证是否在有效期内（5分钟）
+            if (isAuthenticated && authenticationTime && (Date.now() - authenticationTime) < AUTH_TIMEOUT) {
+                // 在有效期内，直接进入编辑页面
+                passwordSection.style.display = 'none';
+                editSection.style.display = 'block';
+            } else {
+                // 超出有效期或未认证，需要重新输入密码
+                isAuthenticated = false;
+                authenticationTime = null;
+                passwordSection.style.display = 'block';
+                editSection.style.display = 'none';
+            }
+        }
+
+        // 关闭设置模态框
+        function closeSettingsModal() {
+            settingsModal.style.display = 'none';
+        }
+
+        // ==================== 事件监听 ====================
         drawButton.addEventListener('click', spinWheel);
-        
-        // 页面加载完成后初始化
-        window.onload = function() {
-            drawWheel();
-            initHistory();
+        settingsBtn.addEventListener('click', openSettingsModal);
+        closeModal.addEventListener('click', closeSettingsModal);
+        verifyPasswordBtn.addEventListener('click', verifyPassword);
+        previewPrizesBtn.addEventListener('click', previewChanges);
+        resetFormBtn.addEventListener('click', resetForm);
+        confirmChangesBtn.addEventListener('click', confirmChanges);
+        cancelChangesBtn.addEventListener('click', cancelChanges);
+
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                closeSettingsModal();
+            }
+        });
+
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                verifyPassword();
+            }
+        });
+
+        // ==================== 页面初始化 ====================
+        window.onload = function () {
+            initPage();
+
+            // 显示转盘角度信息
+            console.log('=== 转盘角度信息 ===');
+            const arcAngle = (2 * Math.PI) / prizes.length;
+            prizes.forEach((prize, index) => {
+                const startAngle = (index * arcAngle) - (Math.PI / 2);
+                const centerAngle = startAngle + (arcAngle / 2);
+                console.log(`${index + 1}. ${prize.name}`);
+                console.log(`   起始角度: ${(startAngle * 180 / Math.PI).toFixed(1)}°`);
+                console.log(`   中心角度: ${(centerAngle * 180 / Math.PI).toFixed(1)}°`);
+            });
+            console.log('指针在12点钟方向 (0°)');
+            console.log('====================');
         };
     </script>
 </body>
+
 </html>
